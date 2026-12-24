@@ -18,8 +18,6 @@ lightgallery: true
 
 <!--more-->
 
-# Async Rust with Tokio
-
 Asynchronous programming lets one thread hold many concurrent network connections without spawning a thread per connection. In this tutorial, we'll cover async/await syntax, the Tokio runtime, spawning tasks, channels for communication between tasks, asynchronous I/O for network programming, using `tokio::select!` for handling multiple futures, graceful shutdown mechanisms, and how these concepts apply to a real-world WebSocket proxy project (rs-wsProxy).
 
 ## Why Async?

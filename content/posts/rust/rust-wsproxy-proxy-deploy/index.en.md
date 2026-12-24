@@ -16,8 +16,6 @@ featuredImagePreview: "featured-image.svg"
 lightgallery: true
 ---
 
-# Building wsProxy Proxy Core & Deployment
-
 The final chapter! From that Facebook post by [rayrag.com](https://rayrag.com/) showing RO playable in a browser, to revisiting Rust over 7 parts, to building the CLI, config, and server we now complete the proxy's heart: the TCP connection logic and bidirectional data pump that bridges WebSocket and TCP streams. We'll also cover TLS encryption, testing, and production deployment with Docker and Kubernetes.
 
 <!--more-->

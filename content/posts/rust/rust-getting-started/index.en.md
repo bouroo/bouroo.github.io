@@ -16,8 +16,6 @@ featuredImagePreview: "featured-image.svg"
 lightgallery: true
 ---
 
-# Getting Started with Rust
-
 This series started when I saw a Facebook post from [rayrag.com](https://rayrag.com/) showing that you can play **Ragnarok Online (RO)** right in your web browser connecting through WebSocket to an emulator game server. That got me curious about how it works under the hood, and I wanted to build my own WebSocket-to-TCP proxy using a language that's fast and safe. That's how I came back to revisit Rust and created the [rs-wsProxy](https://github.com/bouroo/rs-wsProxy) project.
 
 <!--more-->

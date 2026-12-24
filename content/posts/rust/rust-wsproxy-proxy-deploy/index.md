@@ -16,8 +16,6 @@ featuredImagePreview: "featured-image.svg"
 lightgallery: true
 ---
 
-# สร้าง wsProxy ตอนที่ 2 Proxy Core และ Deployment
-
 บทสุดท้าย! จากโพสต์ [rayrag.com](https://rayrag.com/) ที่เห็นบน Facebook จนอยากสร้าง WebSocket-to-TCP proxy ของตัวเอง เราได้เรียนรู้ Rust มาทั้ง 7 ตอน และสร้าง CLI, config, server ไปแล้ว ตอนนี้เราจะสร้างหัวใจของ proxy TCP connection และ bidirectional pump ที่ส่งข้อมูลระหว่าง WebSocket และ TCP แล้วปิดด้วย testing และ deployment ให้พร้อมใช้งานจริง
 
 <!--more-->
