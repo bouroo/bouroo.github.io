@@ -15,6 +15,13 @@ languageName = "ภาษาไทย"
 # whether to include Chinese/Japanese/Korean
 hasCJKLanguage = false
 
+# whether to use robots.txt
+enableRobotsTXT = true
+# whether to use git commit log
+enableGitInfo = true
+# whether to use emoji code
+enableEmoji = true
+
 # default amount of posts in each pages
 [pagination]
 pagerSize = 12
@@ -22,13 +29,6 @@ pagerSize = 12
 # googleAnalytics = ""
 # copyright description used only for seo schema
 copyright = ""
-
-# whether to use robots.txt
-enableRobotsTXT = true
-# whether to use git commit log
-enableGitInfo = true
-# whether to use emoji code
-enableEmoji = true
 
 [params]
 title = "Kawin's Pages"
