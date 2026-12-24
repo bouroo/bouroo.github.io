@@ -126,19 +126,19 @@ Test results for reading a large 26MB file.
 
 The `BenchmarkGo*Decoder-8` rows are not comparable with the 2026 numbers below: they used `defer file.Close()` inside the `RunParallel` loop, so the sub-1µs MB-sized results are a descriptor-leak artifact.
 
-## The library landscape since 2025
+## Library status in 2026
 
 The JSON library options have changed since this benchmark was written:
 
-- **[bytedance/sonic](https://github.com/bytedance/sonic)** the fastest option for large payloads on **amd64**, thanks to its SIMD/JIT path (inspired by simdjson); it is a drop-in replacement for `encoding/json`, but on arm64 it falls back to a compatibility implementation (see the 2026 re-test below).
-- **[goccy/go-json](https://github.com/goccy/go-json)** remains a drop-in replacement, and the benchmarks above still describe it.
-- **[encoding/json/v2](https://github.com/golang/go/issues/71707)** Go's own rewrite. It shipped as an **experimental** preview in Go 1.25 (enable with `GOEXPERIMENT=jsonv2`) and is still not stable in Go 1.26. Once finalized it will narrow the gap with the third-party libraries from inside the standard library.
+- **[bytedance/sonic](https://github.com/bytedance/sonic):** the fastest option for large payloads on **amd64**, thanks to its SIMD/JIT path (inspired by simdjson); it is a drop-in replacement for `encoding/json`, but on arm64 it falls back to a compatibility implementation (see the 2026 re-test below).
+- **[goccy/go-json](https://github.com/goccy/go-json):** remains a drop-in replacement, and the benchmarks above still describe it.
+- **[encoding/json/v2](https://go.dev/blog/jsonv2):** Go's own rewrite. It shipped as an experimental preview in Go 1.25 (`GOEXPERIMENT=jsonv2`) and became **stable in Go 1.27** (August 2026) alongside `encoding/json/jsontext`. It enforces stricter defaults (rejecting duplicate keys, marshaling nil slices as `[]`) and is much faster than v1 while staying in the standard library.
 
-Pick by workload: `sonic` for the absolute fastest large-payload path, `goccy/go-json` for a zero-config speedup, and keep an eye on `encoding/json/v2` so you can drop the dependency entirely once it stabilizes.
+Pick by workload: `encoding/json/v2` if you are on Go 1.27+ and want stdlib speed without extra dependencies, `sonic` for the fastest large-payload path on amd64, or `goccy/go-json` for a drop-in v1-compatible speedup.
 
 ### Actually testing sonic (2026)
 
-Run on an Apple M4 Pro (arm64), 14 threads, Go 1.26.8, sonic v1.15.4, goccy v0.11.2 — same payload sizes (10KB / 2.9MB / 26MB) and the same parallel structure as 2023, but with the 2023 flaw fixed: that run opened files with `defer file.Close()` inside the `RunParallel` loop and ignored every error. The 2023 Decoder rows that came in under 1µs on MB-sized files were a file-descriptor-leak artifact, not real numbers, so **do not compare them** with this new set. Here every file is closed per iteration and every error is checked (`b.Fatal`).
+Run on an Apple M4 Pro (arm64), 14 threads, Go 1.26.8, sonic v1.15.4, goccy v0.11.2, with the same payload sizes (10KB / 2.9MB / 26MB) and the same parallel structure as 2023, but with the 2023 flaw fixed: that run opened files with `defer file.Close()` inside the `RunParallel` loop and ignored every error. The 2023 Decoder rows that came in under 1µs on MB-sized files were a file-descriptor-leak artifact, not real numbers, so **do not compare them** with this new set. Here every file is closed per iteration and every error is checked (`b.Fatal`).
 
 The only additions to the original snippet (sonic side):
 
@@ -217,6 +217,6 @@ Actual results for the large 26MB file.
 |BenchmarkGoccyDecoder_Large-14|108|12868000 ns/op|134777234 B/op|688851 allocs/op|
 |BenchmarkSonicDecoder_Large-14|66|15304603 ns/op|435962738 B/op|326583 allocs/op|
 
-What the numbers say: on this arm64 machine sonic runs the compatibility/optdec path, not the JIT, so it lands at roughly goccy level — a small win on small-to-medium payloads, but on the 26MB file it ties or loses. The large README lead comes from the JIT/SIMD path that only exists on amd64; deploy on amd64 servers to get the full benefit.
+What the numbers say: on this arm64 machine sonic runs the compatibility/optdec path, not the JIT, so it lands at roughly goccy level (a small win on small-to-medium payloads, while on the 26MB file it ties or loses). The large README lead comes from the JIT/SIMD path that only exists on amd64; deploy on amd64 servers to get the full benefit.
 
 On the same machine `goccy/go-json` ran about 1.2x faster than `encoding/json` on the 10KB file, 2.1x on the 2.9MB file, and 2.2x on the 26MB file, with roughly 6x fewer allocations. The decoder comparison: 63,769 ns/op against 66,874 on the 10KB file and 1,395,477 against 3,132,189 on the 2.9MB file.

@@ -51,7 +51,7 @@ Always use Searchable Arguments (SARGable) in your queries. What is SARGable? Si
 In systems with concurrent operations, if you design it such that reads and writes occur on the same field simultaneously, it will naturally be slow. If there's no other way to design it, using a queue can help mitigate the issue.
 
 ## Data Staging
-If you have a huge query that causes timeouts, breaking down large queries into smaller ones and then combining them can, in some cases, not only make them easier to understand but also improve performance. However, if a query looks like program code, it's probably not a good SQL query and should be moved into your application code.
+If you have a huge query that causes timeouts, breaking it into smaller queries and combining the results can make it easier to understand and sometimes faster. However, if a query looks like program code, it's probably not a good SQL query and should be moved into your application code.
 
 ## Flexible Column
 If your data frequently changes its table structure or if a column in the table is excessively long, it's more suitable to use a **NoSQL** database.

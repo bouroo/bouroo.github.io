@@ -6,7 +6,7 @@ lastmod: 2023-08-22T08:35:53+07:00
 draft: false
 author: "Kawin Viriyaprasopsook"
 authorLink: "https://kawin.dev"
-description: "Benchmarking DragonflyDB against Redis 7 using memtier_benchmark over TCP and Unix sockets, with notes on the 2024-2025 licensing landscape."
+description: "Benchmarking DragonflyDB against Redis 7 using memtier_benchmark over TCP and Unix sockets, with 2024-2026 licensing notes."
 license: ""
 images: []
 featuredImage: "featured-image.svg"
@@ -161,15 +161,15 @@ docker compose -f docker-compose.dragonfly.yml up dragonfly_sock
 | Waits     | 0.00       | ---        | ---           | ---          | ---         | ---         | ---          | ---      |
 | Totals    | 254250.88  | 0.00       | 231114.05     | 0.78783      | 0.27900     | 7.42300     | 12.79900     | 10784.83 |
 
-## Licensing landscape (2024-2025)
+## Licensing (2024–2026)
 
-The in-memory database licensing landscape shifted significantly after this benchmark was written:
+Licensing for Redis-compatible stores changed several times after this benchmark was written:
 
-- **Redis** In March 2024, Redis Ltd. moved from BSD to a dual SSPL/RSALv2 license. Redis 8.0 (2025) added AGPLv3 as a third option. This triggered the community fork below.
-- **Valkey** A BSD-licensed fork of Redis 7.2.4, created under the Linux Foundation (March 2024), backed by AWS, Google Cloud, and Oracle. Valkey 8.1 (March 2025) delivers roughly 8% higher throughput, 22% lower P99 latency, and 20% less memory than Redis OSS.
-- **Dragonfly** Has used the Business Source License (BSL 1.1) from the start. BSL is source-available and free for self-hosting; it transitions to Apache 2.0 after a change date (typically four years). Dragonfly is not OSI-certified open source, but it avoids the restrictions that Redis's SSPL imposes on managed-service providers.
+- **Redis:** In March 2024, Redis Ltd. moved from BSD to dual SSPL/RSALv2. Redis 8.0 (2025) added AGPLv3 as a third option.
+- **Valkey:** A BSD-licensed fork of Redis 7.2.4 created under the Linux Foundation in March 2024, backed by AWS, Google Cloud, and Oracle. By late 2026, Valkey is on the **9.2** release line (9.1, 9.0, and 8.1 are also maintained).
+- **Dragonfly:** Releases before v2.1 used BSL 1.1 (source-available, free for self-hosting, transitioning to Apache 2.0 after a change date). Starting with **v2.1**, Dragonfly moved to the **Dragonfly Source-Available License (DSAL)** as Dragonfly Enterprise: free in production up to 100 aggregate vCPUs across concurrent instances and replicas (unlimited non-production), with a commercial license required beyond that.
 
-If licensing matters for your use case (e.g., offering a managed service), Valkey (BSD) is the most permissive option. Dragonfly's BSL is more restrictive than BSD but less contentious than Redis's SSPL. For pure self-hosted benchmarks, all three are free to use.
+If licensing matters for your use case (such as offering a managed service), Valkey (BSD) is the most permissive option. For self-hosted workloads under 100 vCPUs, all three are free to run.
 
 ## Conclusion
 Dragonfly beat Redis on both transports: 139,373 ops/sec against 70,842 over TCP (about 2x), and 254,251 against 192,757 over a UNIX socket (about 1.3x). The socket run beat TCP for both servers (Redis 192,757 against 70,842; Dragonfly 254,251 against 139,373). Dragonfly does not implement 100% of the Redis API; check the [compatibility reference](https://www.dragonflydb.io/docs/command-reference/compatibility) against the commands you use. In my testing, a single Redis instance used for `Set`, `Get`, `PubSub`, or `Stream` without `Graph` or geo commands can be replaced by Dragonfly with the same client code and connection settings.

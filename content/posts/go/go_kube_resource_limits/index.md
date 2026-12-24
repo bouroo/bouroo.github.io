@@ -66,5 +66,8 @@ The `GOMAXPROCS` variable limits the number of operating system threads that can
 GOMAXPROCS: 1
 GOMEMLIMIT: 536870912
 ```
-ซึ่งค่าที่ตั้งเข้าไปจะถูกนำไปใช้กับ Go runtime ให้เอง โดย Go runtime จะใช้ค่า `0` 
-(zero value) เป็น default เมื่อไม่ได้มีการส่งค่าเข้าไป ทำให้ถึงเราจะไม่ได้ตั้ง resources limit ให้กับ Pod ไว้ Go runtime ก็จะ fallback ไปใช้ค่า default ให้เอง เราก็ไม่ต้องกลัวว่า service จะรันไม่ขึ้น
+ค่าที่ตั้งเข้าไปจะถูกนำไปใช้กับ Go runtime อัตโนมัติ ถ้าไม่ได้ส่งค่าเข้าไป runtime จะ fallback ไปใช้ค่า default (ไม่จำกัด memory สำหรับ `GOMEMLIMIT`) ทำให้ถึงจะไม่ได้ตั้ง resource limits ให้ Pod ก็ยังรันได้ตามปกติ
+
+{{< admonition note "อัปเดต (Go 1.25+)" >}}
+ตั้งแต่ **Go 1.25** (สิงหาคม 2025) Go runtime บน Linux อ่านค่า cgroup CPU limits (`limits.cpu` ไม่ใช่ `requests.cpu`) และปรับ `GOMAXPROCS` ให้เองแบบ dynamic ดังนั้นถ้าใช้ Go 1.25+ จะยังต้องตั้ง env `GOMAXPROCS` ผ่าน `resourceFieldRef` (หรือ `uber-go/automaxprocs`) เฉพาะกรณีที่ต้องการ override ค่า default เท่านั้น ส่วน `GOMEMLIMIT` ยังไม่ได้อ่านจาก cgroup memory limit อัตโนมัติ จึงยังควรตั้ง `GOMEMLIMIT` ผ่าน `resourceFieldRef` ต่อไป (นิยมตั้งประมาณ 80–90% ของ `limits.memory` เพื่อเผื่อพื้นที่ให้ non-Go memory)
+{{< /admonition >}}

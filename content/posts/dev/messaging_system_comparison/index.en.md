@@ -62,13 +62,13 @@ flowchart LR
 * Installation and maintenance can be quite complex.
 * Consumes more system resources than others.
 * Not ideal for simple queueing tasks where workers just pick up one job and finish.
-* If the JVM and ZooKeeper footprint is a concern, Redpanda is a C++, Kafka-API-compatible alternative with a thread-per-core architecture and no external dependencies.
+* If the JVM footprint is a concern, Redpanda is a C++, Kafka-API-compatible alternative with a thread-per-core architecture and no external dependencies.
 
 ## Valkey (Redis)
 
 ### What is it?
 
-Valkey, also known as Redis (Valkey is a community-driven fork), is an incredibly fast in-memory database. People often use it as a cache or a simple message broker, utilizing data structures like lists for queues. Valkey was created in March 2024 under the Linux Foundation as a BSD-licensed fork of Redis 7.2.4, after Redis Ltd. changed its license to SSPL/RSALv2. It is backed by AWS, Google Cloud, and Oracle. Valkey 8.1 (March 2025) delivers roughly 8% higher throughput, 22% lower P99 latency, and 20% less memory than Redis OSS.
+Valkey is a community-driven, BSD-licensed fork of Redis 7.2.4, created in March 2024 under the Linux Foundation after Redis Ltd. moved to SSPL/RSALv2 (Redis 8.0 later added AGPLv3). Backed by AWS, Google Cloud, and Oracle, it is a fast in-memory store often used as a cache or a simple message broker (for example, lists for queues). Valkey 8.1 (March 2025) delivered roughly 8% higher throughput, 22% lower P99 latency, and 20% less memory than Redis OSS, and as of late 2026 Valkey is on the **9.2** release line.
 
 {{< mermaid >}}
 flowchart LR
@@ -215,7 +215,7 @@ flowchart LR
 
 ## So, which one should you choose?
 
-Ultimately, the choice depends on what you want to achieve:
+Which one fits depends on your workload:
 
 * **If you need a massive, durable, and scalable data pipeline:** Go with **Kafka**. You won't be disappointed.
 * **If you need fast, simple queues or want to do Pub/Sub or Caching:** **Valkey (Redis)** is the answer.

@@ -23,7 +23,7 @@ Building microservices is NOT easy.
 
 Even in the best of times, you might end up in a mess.
 
-But if you still have to build microservices for some reason, it’s better to know a few patterns that can make your life easy.
+But if you still have to build microservices for some reason, it's better to know a few patterns that can make your life easy.
 
 Here are 4 must-know patterns for building microservices:
 
@@ -36,12 +36,12 @@ Here are 4 must-know patterns for building microservices:
 - In this pattern, each microservice manages its own data.
 - This means that no other service can access that data directly.
 - Communication or exchange of data can only happen through the owner service.
-- The success of this pattern depends on how well you’ve defined the bounded context of your application.
+- The success of this pattern depends on how well you've defined the bounded context of your application.
 
 - Shared Database
 
 - Avoid this pattern as much as possible
-- But sometimes, it’s the only viable option to incrementally move to a microservice architecture.
+- But sometimes, it's the only viable option to incrementally move to a microservice architecture.
 - This approach is lenient in the sense that multiple services use a shared database.
 - However, it creates a bigger impact surface and chances of run-time issues.
 

@@ -104,5 +104,8 @@ func main() {
 }
 ```
 
-ก็จะได้ผลออกมาตามที่กำหนดไว้ใน CPU quota เลย ทีนี้แอปของเราก็จะงอก process ไม่เกิน CPU quota ของ container แอปเราก็จะทำงานได้โดยสะดวกแล้ว แบบไม่ต้องโดน CPU throttling แบบไม่ตั้งใจ
+ก็จะได้ผลออกมาตามที่กำหนดไว้ใน CPU quota เลย ทีนี้แอปของเราก็จะไม่สร้าง process เกิน CPU quota ของ container และไม่โดน CPU throttling แบบไม่ตั้งใจแล้ว
 ![docker_from_auto](img/docker_from_auto.webp "รันบน Container ที่กำหนด CPU quota")
+
+### อัปเดต: Go 1.25+ จัดการให้ในตัวแล้ว
+ตั้งแต่ **Go 1.25** (สิงหาคม 2025) Go runtime บน Linux จะอ่านค่า cgroup CPU bandwidth limit (`cpu: limits` ไม่ใช่ `requests`) แล้วตั้งค่า `GOMAXPROCS` ให้อัตโนมัติ พร้อมปรับตามให้เองเมื่อ limit เปลี่ยนระหว่างรัน แต่ถ้ามีการกำหนด `GOMAXPROCS` เองผ่าน env var หรือ `runtime.GOMAXPROCS()` พฤติกรรมอัตโนมัตินี้จะถูกปิดไป ถ้าใช้ Go 1.25 ขึ้นไป (เวอร์ชัน stable ล่าสุดคือ Go 1.27) ปกติก็แทบไม่จำเป็นต้องลง `uber-go/automaxprocs` เพิ่มสำหรับ container บน Linux แล้วครับ

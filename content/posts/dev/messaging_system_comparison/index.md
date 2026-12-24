@@ -62,13 +62,13 @@ flowchart LR
 *   ติดตั้งกับดูแลรักษายุ่งยากพอตัว
 *   กินทรัพยากรเครื่องเยอะกว่าตัวอื่น
 *   ไม่ค่อยเหมาะกับงานคิวแบบง่ายๆ ที่อยากให้ worker มาหยิบงานไปทำทีละชิ้นแล้วจบ
-*   ถ้ากังวลเรื่อง JVM และ ZooKeeper Redpanda เป็นทางเลือกที่เขียนด้วย C++ และ compatible กับ Kafka API โดยใช้สถาปัตยกรรม thread-per-core ไม่ต้องพึ่งพา dependency ภายนอก
+*   ถ้ากังวลเรื่อง JVM Redpanda เป็นทางเลือกที่เขียนด้วย C++ และ compatible กับ Kafka API โดยใช้สถาปัตยกรรม thread-per-core ไม่ต้องพึ่งพา dependency ภายนอก
 
 ## Valkey (Redis)
 
 ### มันคืออะไร?
 
-Valkey หรือที่เรารู้จักกันในนาม Redis นั่นแหละ (Valkey เป็น fork ที่ community ช่วยกันดูแล) มันเป็นฐานข้อมูลในหน่วยความจำที่เร็วมาก คนเลยนิยมเอามาทำเป็น cache หรือ message broker แบบง่ายๆ โดยใช้ data structure อย่าง list มาทำเป็นคิว Valkey เกิดขึ้นในเดือนมีนาคม 2024 ภายใต้ Linux Foundation เป็น fork ของ Redis 7.2.4 แบบ BSD license หลังจากที่ Redis Ltd. เปลี่ยน license เป็น SSPL/RSALv2 โดยได้รับการสนับสนุนจาก AWS, Google Cloud และ Oracle ส่วน Valkey 8.1 (มีนาคม 2025) มี throughput สูงกว่าประมาณ 8%, P99 latency ต่ำกว่า 22% และใช้หน่วยความจำน้อยกว่า 20% เมื่อเทียบกับ Redis OSS
+Valkey คือ fork ของ Redis 7.2.4 แบบ BSD license ที่ดูแลโดยชุมชนภายใต้ Linux Foundation ก่อตั้งขึ้นเมื่อมีนาคม 2024 หลังจาก Redis Ltd. เปลี่ยน license เป็น SSPL/RSALv2 (ภายหลัง Redis 8.0 เพิ่ม AGPLv3) โดยมี AWS, Google Cloud และ Oracle สนับสนุน เป็นฐานข้อมูลในหน่วยความจำที่เร็วมาก นิยมเอามาทำ cache หรือ message broker แบบง่าย ๆ เช่น ใช้ list ทำคิว Valkey 8.1 (มีนาคม 2025) มี throughput สูงกว่าประมาณ 8%, P99 latency ต่ำกว่า 22% และใช้หน่วยความจำน้อยกว่า 20% เทียบกับ Redis OSS และ ณ ปลายปี 2026 Valkey อยู่ในสายเวอร์ชัน **9.2** แล้ว
 
 {{< mermaid >}}
 flowchart LR

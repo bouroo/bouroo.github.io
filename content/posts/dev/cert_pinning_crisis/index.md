@@ -151,7 +151,7 @@ flowchart LR
 
 ## 4. วิธี Implement ทีละขั้นตอน
 
-### ขั้นที่ 1 — สกัดค่า SPKI Hash
+### ขั้นที่ 1: สกัดค่า SPKI Hash
 
 ดึงจาก server ที่ใช้งานจริง (ได้ค่า **active pin**):
 
@@ -169,9 +169,9 @@ openssl pkey -in backup-2027.key -pubout -outform DER \
   | openssl dgst -sha256 -binary | base64
 ```
 
-ผลลัพธ์ base64 จากสองคำสั่งนี้คือค่าที่จะฝังลงแอป — อย่าสับสนกับ fingerprint ของ certificate ทั้งใบ ซึ่งเปลี่ยนทุกครั้งที่ renew
+ผลลัพธ์ base64 จากสองคำสั่งนี้คือค่าที่จะฝังลงแอป: อย่าสับสนกับ fingerprint ของ certificate ทั้งใบ ซึ่งเปลี่ยนทุกครั้งที่ renew
 
-### ขั้นที่ 2 — Android
+### ขั้นที่ 2: Android
 
 ใช้ `network_security_config.xml` ตามตัวอย่างใน Strategy 1 สำหรับ HTTP stack ของระบบ แต่ถ้าแอปคุม connection เองด้วย OkHttp/Retrofit ให้ pin ในโค้ดด้วย:
 
@@ -198,7 +198,7 @@ val client = OkHttpClient.Builder()
 </debug-overrides>
 ```
 
-### ขั้นที่ 3 — iOS
+### ขั้นที่ 3: iOS
 
 ฝั่ง iOS ไม่มี declarative config จาก Apple โดยตรง ทางที่นิยมคือไลบรารี **TrustKit**:
 
@@ -222,9 +222,9 @@ TrustKit.initSharedInstance(with: [
 
 แล้วเรียก `TrustKit.sharedInstance().pinningValidator.handle(_:challenge:completionHandler:)` ภายใน `urlSession(_:didReceive:completionHandler:)` หากไม่อยากพึ่ง dependency เขียนเทียบ SPKI hash เองใน session delegate ก็ได้ (`SecTrustCopyPublicKey` + `SHA256.hash`)
 
-### ขั้นที่ 4 — ฝั่ง Server: Auto-renew แบบ Reuse Key (cert-manager)
+### ขั้นที่ 4: ฝั่ง Server: Auto-renew แบบ Reuse Key (cert-manager)
 
-หัวใจอยู่ที่ `rotationPolicy: Never` — cert ใหม่ทุกใบถูกออกจาก private key ตัวเดิม SPKI hash จึงคงเดิม แอปเก่าทุกเวอร์ชันจึงเชื่อมต่อได้ต่อเนื่อง:
+หัวใจอยู่ที่ `rotationPolicy: Never`: cert ใหม่ทุกใบถูกออกจาก private key ตัวเดิม SPKI hash จึงคงเดิม แอปเก่าทุกเวอร์ชันจึงเชื่อมต่อได้ต่อเนื่อง:
 
 ```yaml
 apiVersion: cert-manager.io/v1
@@ -245,7 +245,7 @@ spec:
 
 ACME รองรับการ reuse CSR แบบนี้อยู่แล้ว ส่วน AWS ACM แบบ managed จะคุม private key เองทั้งหมด ถ้าจะใช้สถาปัตยกรรมนี้บน AWS ต้อง import certificate ที่ออกเองเข้า ACM แทนการใช้ issued cert จาก ACM โดยตรง
 
-### ขั้นที่ 5 — Dynamic Pinning: Payload, การเซ็น, และการตรวจ
+### ขั้นที่ 5: Dynamic Pinning: Payload, การเซ็น, และการตรวจ
 
 โครงสร้าง payload ที่แจกจ่าย:
 
@@ -289,9 +289,9 @@ fun verifyPinPayload(payload: ByteArray, signature: ByteArray): Boolean {
 
 (`Ed25519` ใน `java.security` มีตั้งแต่ Android API 33+ / Java 15+ สำหรับแอปที่ต้องรองรับเวอร์ชันต่ำกว่า ใช้ Tink หรือ BouncyCastle)
 
-จุดสำคัญที่มักพลาด: เสิร์ฟ endpoint นี้ผ่าน HTTPS แบบ CA-validated ปกติ (ห้าม pin channel นี้) เพื่อให้แอปดึง pin ใหม่ได้แม้ pin เดิมจะล้าสมัย — ความน่าเชื่อถือของ payload ต้องมาจาก signature ไม่ใช่ช่องทาง
+จุดสำคัญที่มักพลาด: เสิร์ฟ endpoint นี้ผ่าน HTTPS แบบ CA-validated ปกติ (ห้าม pin channel นี้) เพื่อให้แอปดึง pin ใหม่ได้แม้ pin เดิมจะล้าสมัย: ความน่าเชื่อถือของ payload ต้องมาจาก signature ไม่ใช่ช่องทาง
 
-### ขั้นที่ 6 — SPKI Drift Monitoring
+### ขั้นที่ 6: SPKI Drift Monitoring
 
 Cron ทุกชั่วโมงเทียบ SPKI จริงบน production กับ pin set ปัจจุบัน:
 
@@ -303,7 +303,7 @@ LIVE=$(openssl s_client -connect api.yourbank.com:443 -servername api.yourbank.c
 grep -q "$LIVE" pins.json \
   || curl -fsS -X POST "$ALERT_WEBHOOK" \
        -H 'Content-Type: application/json' \
-       -d "{\"text\":\"P0: SPKI drift — live server key matches no pin in the app\"}"
+       -d "{\"text\":\"P0: SPKI drift: live server key matches no pin in the app\"}"
 ```
 
 ต่อเข้า CI/CD ด้วยก็ได้: ถ้ากำลัง build แอปเวอร์ชันใหม่แล้ว SPKI บน server ไม่ตรงกับ active/backup pin ตัวไหนเลย ให้ fail pipeline ทันที

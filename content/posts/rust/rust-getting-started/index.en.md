@@ -132,7 +132,7 @@ Key sections:
 - `[package]`: Metadata about your project
 - `[dependencies]`: External crates your project depends on
 
-The `edition = "2021"` specifies we're using Rust 2021 edition, which we'll use throughout this tutorial.
+The `edition = "2021"` specifies Rust 2021 edition, which this tutorial uses throughout. (New projects created with `cargo new` on Rust 1.85+ default to `edition = "2024"`, and the examples here work on both.)
 
 ## Variables and Mutability
 

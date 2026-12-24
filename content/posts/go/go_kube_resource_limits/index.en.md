@@ -66,4 +66,8 @@ In this example, the values will be calculated and put into the `GOMAXPROCS` and
 GOMAXPROCS: 1
 GOMEMLIMIT: 536870912
 ```
-These set values will be used by the Go runtime automatically. The Go runtime uses a `0` (zero value) as the default when no value is passed. This means that even if we don't set resource limits for the Pod, the Go runtime will fall back to its default values, so we don't have to worry about the service failing to run.
+The Go runtime picks up these values automatically. When unset, it falls back to its defaults (no memory limit for `GOMEMLIMIT`), so pods without resource limits still run.
+
+{{< admonition note "Update (Go 1.25+)" >}}
+Starting with **Go 1.25** (August 2025), the Linux runtime automatically detects cgroup CPU limits (`limits.cpu`, not `requests.cpu`) and adjusts `GOMAXPROCS` dynamically, so you only need the `GOMAXPROCS` `resourceFieldRef` env var (or `uber-go/automaxprocs`) on older Go versions or when you want to override the default. `GOMEMLIMIT` is not auto-detected from cgroup memory limits, so keeping the `GOMEMLIMIT` `resourceFieldRef` (usually 80–90% of `limits.memory` to leave headroom for non-Go memory) is still useful.
+{{< /admonition >}}

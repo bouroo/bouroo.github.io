@@ -150,7 +150,7 @@ flowchart LR
 
 ## 4. Implementation Guide, Step by Step
 
-### Step 1 — Extract the SPKI Hashes
+### Step 1: Extract the SPKI Hashes
 
 From the live server (yields the **active pin**):
 
@@ -168,9 +168,9 @@ openssl pkey -in backup-2027.key -pubout -outform DER \
   | openssl dgst -sha256 -binary | base64
 ```
 
-The base64 output of these two commands is what you embed in the app — not the fingerprint of the whole certificate, which changes on every renewal.
+The base64 output of these two commands is what you embed in the app, not the fingerprint of the whole certificate, which changes on every renewal.
 
-### Step 2 — Android
+### Step 2: Android
 
 Use `network_security_config.xml` (see Strategy 1) for the platform HTTP stack. If the app manages its own connections with OkHttp/Retrofit, pin in code as well:
 
@@ -197,7 +197,7 @@ To let QA debug through a proxy, open a debug-build-only escape hatch with `debu
 </debug-overrides>
 ```
 
-### Step 3 — iOS
+### Step 3: iOS
 
 Apple ships no declarative pinning config; the common approach is the **TrustKit** library:
 
@@ -221,9 +221,9 @@ TrustKit.initSharedInstance(with: [
 
 Then call `TrustKit.sharedInstance().pinningValidator.handle(_:challenge:completionHandler:)` inside `urlSession(_:didReceive:completionHandler:)`. Without a dependency, you can also compare the SPKI hash yourself in the session delegate (`SecTrustCopyPublicKey` + `SHA256.hash`).
 
-### Step 4 — Server Side: Auto-Renew with Key Reuse (cert-manager)
+### Step 4: Server Side: Auto-Renew with Key Reuse (cert-manager)
 
-The crux is `rotationPolicy: Never` — every renewed certificate is issued from the same private key, so the SPKI hash never changes and every app version keeps connecting:
+The crux is `rotationPolicy: Never`: every renewed certificate is issued from the same private key, so the SPKI hash never changes and every app version keeps connecting:
 
 ```yaml
 apiVersion: cert-manager.io/v1
@@ -244,7 +244,7 @@ spec:
 
 ACME supports CSR reuse out of the box. Note that fully managed AWS ACM certificates rotate keys on their own schedule; on AWS, import your self-issued certificate into ACM instead of using an ACM-issued one.
 
-### Step 5 — Dynamic Pinning: Payload, Signing, and Verification
+### Step 5: Dynamic Pinning: Payload, Signing, and Verification
 
 The payload you distribute:
 
@@ -290,7 +290,7 @@ fun verifyPinPayload(payload: ByteArray, signature: ByteArray): Boolean {
 
 The most commonly missed point: serve this endpoint over plain CA-validated HTTPS, and do **not** pin this channel, so the app can fetch fresh pins even when the old pins are stale. The payload's trust comes from the signature, not the channel.
 
-### Step 6 — SPKI Drift Monitoring
+### Step 6: SPKI Drift Monitoring
 
 An hourly cron comparing the live production SPKI against the current pin set:
 

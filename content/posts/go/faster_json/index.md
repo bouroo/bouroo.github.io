@@ -126,19 +126,19 @@ func BenchmarkGoCcyDecoder(b *testing.B) {
 
 แถว `BenchmarkGo*Decoder-8` เอาไปเทียบไม่ได้ เพราะใช้ `defer file.Close()` ในลูป `RunParallel` ตัวเลขต่ำกว่า 1µs บนไฟล์ MB จึงเป็น artifact ของ file descriptor leak การรันปี 2026 ด้านล่างแก้จุดนี้แล้ว ให้ใช้ตัวเลขชุดนั้น
 
-## สถานการณ์ปัจจุบัน (2025-2026)
+## สถานะ library ปี 2026
 
-วงการ JSON library เคลื่อนไหวต่อเนื่องตั้งแต่ที่เขียน benchmark นี้:
+ตัวเลือก JSON library เปลี่ยนไปพอสมควรตั้งแต่เขียน benchmark นี้:
 
-- **[bytedance/sonic](https://github.com/bytedance/sonic)** เร็วที่สุดสำหรับ payload ขนาดใหญ่บน **amd64** ด้วย SIMD/JIT (ได้แรงบันดาลใจจาก simdjson) เป็น drop-in replacement ของ `encoding/json` — แต่บน arm64 จะ fallback ไปใช้ implementation สำรอง (ดูผลทดสอบจริงปี 2026 ด้านล่าง)
-- **[goccy/go-json](https://github.com/goccy/go-json)** ยังเป็นตัวเลือก drop-in ที่ดี ใช้ง่าย benchmark ด้านบนยังเป็นตัวแทนที่เชื่อถือได้
-- **[encoding/json/v2](https://github.com/golang/go/issues/71707)** การเขียนใหม่ของ Go เอง ออกมาเป็นตัว **experimental** ใน Go 1.25 (เปิดด้วย `GOEXPERIMENT=jsonv2`) และยังไม่ stable ใน Go 1.26 เมื่อเสร็จสมบูรณ์จะช่วยลดช่องว่างกับ library ของ third-party จากภายใน standard library เลย
+- **[bytedance/sonic](https://github.com/bytedance/sonic):** เร็วที่สุดสำหรับ payload ขนาดใหญ่บน **amd64** ด้วย SIMD/JIT (ได้แรงบันดาลใจจาก simdjson) เป็น drop-in replacement ของ `encoding/json` แต่บน arm64 จะ fallback ไปใช้ implementation สำรอง (ดูผลทดสอบจริงปี 2026 ด้านล่าง)
+- **[goccy/go-json](https://github.com/goccy/go-json):** ยังเป็นตัวเลือก drop-in ที่ใช้ง่าย และ benchmark ด้านบนยังใช้อ้างอิงได้
+- **[encoding/json/v2](https://go.dev/blog/jsonv2):** เวอร์ชันเขียนใหม่ของ Go เอง เปิดเป็น experimental ใน Go 1.25 (`GOEXPERIMENT=jsonv2`) และ **stable แล้วใน Go 1.27** (สิงหาคม 2026) คู่กับ `encoding/json/jsontext` โดยเพิ่มค่า default ที่เข้มงวดขึ้น (เช่น reject duplicate key และ marshal nil slice เป็น `[]`) และเร็วกว่า v1 ชัดเจนโดยไม่ต้องลง dependency เพิ่ม
 
-เลือกตามลักษณะงาน: `sonic` สำหรับ path ที่เร็วที่สุดบน payload ขนาดใหญ่, `goccy/go-json` สำหรับ speed up แบบ zero-config และติดตาม `encoding/json/v2` เพื่อจะได้ถอด dependency ออกได้เลยเมื่อมัน stable
+เลือกตามงาน: ใช้ `encoding/json/v2` ถ้าอยู่บน Go 1.27+ และไม่อยากเพิ่ม dependency, ใช้ `sonic` ถ้าต้องการความเร็วสูงสุดบน amd64 กับ payload ใหญ่ หรือใช้ `goccy/go-json` ถ้าต้องการ drop-in speedup ที่เข้ากับ v1 เดิม
 
 ### ผลทดสอบจริงกับ sonic (2026)
 
-รันบน Apple M4 Pro (arm64) 14 threads, Go 1.26.8, sonic v1.15.4, goccy v0.11.2 — ใช้ payload ขนาด 10KB / 2.9MB / 26MB และโครงสร้าง parallel เหมือนปี 2023 แต่แก้จุดที่ตารางปี 2023 เปิดไฟล์ค้างไว้ด้วย `defer file.Close()` ในลูป `RunParallel` แล้วปล่อย error ทิ้ง ตัวเลข Decoder ที่ต่ำกว่า 1µs บนไฟล์ MB เลยเป็น artifact ของ file descriptor leak ไม่ใช่ของจริง ดังนั้น **อย่านำไปเทียบ** กับตารางชุดใหม่นี้ รอบนี้ปิดไฟล์ทุก iteration และเช็ค error ทุกจุด (`b.Fatal`)
+รันบน Apple M4 Pro (arm64) 14 threads, Go 1.26.8, sonic v1.15.4, goccy v0.11.2 ใช้ payload ขนาด 10KB / 2.9MB / 26MB และโครงสร้าง parallel เหมือนปี 2023 แต่แก้จุดที่ตารางปี 2023 เปิดไฟล์ค้างไว้ด้วย `defer file.Close()` ในลูป `RunParallel` แล้วปล่อย error ทิ้ง ตัวเลข Decoder ที่ต่ำกว่า 1µs บนไฟล์ MB เลยเป็น artifact ของ file descriptor leak ไม่ใช่ของจริง ดังนั้น **อย่านำไปเทียบ** กับตารางชุดใหม่นี้ รอบนี้ปิดไฟล์ทุก iteration และเช็ค error ทุกจุด (`b.Fatal`)
 
 โค้ดส่วนที่เพิ่มจากเดิม (เฉพาะฝั่ง sonic):
 
@@ -217,6 +217,6 @@ func BenchmarkSonicDecoder(b *testing.B) {
 |BenchmarkGoccyDecoder_Large-14|108|12868000 ns/op|134777234 B/op|688851 allocs/op|
 |BenchmarkSonicDecoder_Large-14|66|15304603 ns/op|435962738 B/op|326583 allocs/op|
 
-สรุปจากตัวเลข: บน arm64 นี้ sonic วิ่งบน compatibility/optdec path (ไม่ใช่ JIT) จึงทำได้แค่ระดับเดียวกับ goccy — ชนะเล็กน้อยใน payload เล็ก-กลาง แต่พอไฟล์ระดับ 26MB กลับเสมอกันหรือช้ากว่า ส่วนความได้เปรียบแบบขาดลอยใน README มาจาก JIT/SIMD ที่มีเฉพาะ amd64 เท่านั้น ถ้า deploy บน server amd64 จึงจะได้ประโยชน์เต็ม
+สรุปจากตัวเลข: บน arm64 นี้ sonic วิ่งบน compatibility/optdec path (ไม่ใช่ JIT) จึงทำได้แค่ระดับเดียวกับ goccy (ชนะเล็กน้อยใน payload เล็ก-กลาง แต่พอไฟล์ระดับ 26MB กลับเสมอกันหรือช้ากว่า) ส่วนความได้เปรียบแบบขาดลอยใน README มาจาก JIT/SIMD ที่มีเฉพาะ amd64 เท่านั้น ถ้า deploy บน server amd64 จึงจะได้ประโยชน์เต็ม
 
 บนเครื่องเดียวกัน `goccy/go-json` เร็วกว่า `encoding/json` ประมาณ 1.2 เท่าบนไฟล์ 10KB, 2.1 เท่าบนไฟล์ 2.9MB และ 2.2 เท่าบนไฟล์ 26MB โดย allocate น้อยกว่าประมาณ 6 เท่า ส่วน decoder อยู่ที่ 63,769 ns/op เทียบกับ 66,874 บนไฟล์ 10KB และ 1,395,477 เทียบกับ 3,132,189 บนไฟล์ 2.9MB

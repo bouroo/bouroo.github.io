@@ -24,7 +24,7 @@ lightgallery: true
 <!--more-->
 
 # Rust FFI คืออะไร?
-Rust FFI (Foreign Function Interface) คือตัวช่วยให้เราเรียกใช้ฟังก์ชันและโค้ดในภาษา Rust จากภาษาอื่น ๆ เช่น C, C++, และ Go ได้อย่างราบรื่นและปลอดภัย
+Rust FFI (Foreign Function Interface) คือตัวช่วยให้เราเรียกใช้ฟังก์ชันและโค้ดในภาษา Rust จากภาษาอื่น ๆ เช่น C, C++, และ Go ได้โดยตรง
 
 # มาลองดูกัน
 - สิ่งที่ต้องเตรียม

@@ -104,5 +104,8 @@ func main() {
 }
 ```
 
-The result will be as set in the CPU quota. Now our app will not spawn processes beyond the container's CPU quota, and our app will run smoothly without unintentional CPU throttling.
+The result matches the container's CPU quota, so the app stops spawning excess processes and avoids unintentional CPU throttling.
 ![docker_from_auto](img/docker_from_auto.webp "Running on a Container with a CPU quota")
+
+### Update: Go 1.25+ handles this natively
+Since **Go 1.25** (August 2025), the Go runtime on Linux automatically reads cgroup CPU bandwidth limits (`cpu: limits`, not `requests`) and sets `GOMAXPROCS` accordingly, re-evaluating dynamically if limits change at runtime. Setting `GOMAXPROCS` explicitly via the environment variable or `runtime.GOMAXPROCS()` disables this automatic behavior. If you run Go 1.25 or newer (current stable is Go 1.27), you generally no longer need `uber-go/automaxprocs` for standard Linux container deployments.

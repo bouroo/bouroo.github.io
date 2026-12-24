@@ -124,4 +124,4 @@ t_data | xffffffffffffff7fffffffffffffff7fffffff7fff7f
 In `tb_fragment`, reads zero-pad to 8 bytes and then move to the next column, because **col_1 (2 bytes) + col_2 (8 bytes) exceeds 8 bytes, so the two are separated**. In `tb_continuous`, **col_3 (4 bytes) + col_4 (2 bytes) does not exceed 8 bytes, so they share a word**.
 
 ## Conclusion
-Planning and designing the structure by considering low-level aspects not only helps us avoid wasting storage but also improves memory and CPU usage. This is because we don't have to waste time loading unnecessary data. However, this comes at the cost of column order readability. So, we might leave PKEYs or other indexes that make the table easier to read in the first columns, as is commonly done, without forcing an order just for performance.
+Ordering columns with alignment in mind avoids wasted storage and cuts memory and CPU overhead, since PostgreSQL no longer loads unnecessary padding bytes. The tradeoff is column readability, so it is often fine to keep primary keys and index columns near the front instead of reordering everything solely for a few bytes.
